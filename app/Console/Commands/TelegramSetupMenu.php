@@ -15,18 +15,20 @@ use Illuminate\Console\Command;
 final class TelegramSetupMenu extends Command
 {
     protected $signature = 'telegram:setup-menu';
+
     protected $description = 'Configure the native Telegram command menu next to the chat input field';
 
     public function handle(TelegramClient $client): int
     {
         if (! filled(config('telegram.bot_token'))) {
             $this->error('TELEGRAM_BOT_TOKEN is not configured.');
+
             return self::FAILURE;
         }
 
         $commands = [
             ['command' => 'start', 'description' => 'Start or restart Banabot'],
-            ['command' => 'menu', 'description' => 'Show the main Bana menu'],
+            ['command' => 'menu', 'description' => 'Show the main Bana Bot menu'],
             ['command' => 'sport', 'description' => 'Open Sport'],
             ['command' => 'casino', 'description' => 'Open Casino'],
             ['command' => 'referral', 'description' => 'Referral link and rewards'],
@@ -40,18 +42,21 @@ final class TelegramSetupMenu extends Command
         $result = $client->setMyCommands($commands);
         if (! $result->successful()) {
             $this->error('Telegram rejected the command list: '.($result->description ?? 'unknown error'));
+
             return self::FAILURE;
         }
 
         $button = $client->setChatMenuButton(['type' => 'commands']);
         if (! $button->successful()) {
             $this->error('Commands installed, but Telegram rejected the Menu button: '.($button->description ?? 'unknown error'));
+
             return self::FAILURE;
         }
 
         $this->info('Telegram Menu button installed successfully.');
         $this->line('Commands: '.implode(', ', array_map(fn (array $row): string => '/'.$row['command'], $commands)));
         $this->line('Open the bot and send /start to show the persistent reply keyboard.');
+
         return self::SUCCESS;
     }
 }

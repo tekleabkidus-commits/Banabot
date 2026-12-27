@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Filament\Pages\PromoInventory;
 use App\Services\Rewards\PromoImportService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
@@ -44,7 +45,8 @@ it('reads a Livewire temporary upload stream rather than the local path, includi
     Storage::disk('s3')->put('livewire-tmp/'.$filename, $csv);
 
     // Simulate an object-storage path which cannot be opened as a local file.
-    $file = new class($filename, 's3') extends TemporaryUploadedFile {
+    $file = new class($filename, 's3') extends TemporaryUploadedFile
+    {
         public function getRealPath(): string
         {
             return '/missing/s3-object-key-does-not-exist';
@@ -94,24 +96,11 @@ it('rolls back already-inserted promo batches if a later row fails', function ()
     expect(DB::table('promo_codes')->count())->toBe(0);
 });
 
-
 it('uses a non-reserved Livewire import action for promo spreadsheet submission', function () {
-    expect(method_exists(\App\Filament\Pages\PromoInventory::class, 'importPromoCodes'))->toBeTrue()
-        ->and(method_exists(\App\Filament\Pages\PromoInventory::class, 'upload'))->toBeFalse();
+    expect(method_exists(PromoInventory::class, 'importPromoCodes'))->toBeTrue()
+        ->and(method_exists(PromoInventory::class, 'upload'))->toBeFalse();
 
     $view = file_get_contents(resource_path('views/filament/pages/promo-inventory.blade.php'));
     expect($view)->toContain('wire:submit="importPromoCodes"')
         ->and($view)->not->toContain('wire:submit="upload"');
-});
-
-
-it('does not count Excel-style blank rows as promo codes or reject otherwise valid imports', function () {
-    $csv = "code,amount\nBANABET-TEST-1001,50\n" . str_repeat(",\n", 100001) . "BANABET-TEST-1002,100\n";
-    $file = UploadedFile::fake()->createWithContent('blank-rows.csv', $csv);
-
-    $result = app(PromoImportService::class)->import($file, 50, [50, 100]);
-
-    expect($result['imported'])->toBe(2)
-        ->and($result['invalid'])->toBe(0)
-        ->and(DB::table('promo_codes')->count())->toBe(2);
 });

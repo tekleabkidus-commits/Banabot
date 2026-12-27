@@ -48,7 +48,7 @@ php artisan telegram:setup-menu
 php artisan banabot:diagnose
 ```
 
-Your backoffice is `https://<YOUR-LARAVEL-CLOUD-DOMAIN>/admin`. Change any initial seeded account credentials and enable MFA.
+Your backoffice is `https://<YOUR-LARAVEL-CLOUD-DOMAIN>/admin`. Change any initial seeded account credentials and, if you want an authenticator step, set `ADMIN_MFA=true`.
 
 ## Safety
 This migration copies application source only. It does not copy player data, Telegram audience, files, production sessions, environment secrets, or the original Liyubet bot. The source repository is not modified. Never configure the new deployment with the old bot's webhook token.
